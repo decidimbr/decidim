@@ -84,6 +84,25 @@ module Decidim
 
           expect(subject.export.read.lines.count).to eq(100_002)
         end
+
+        it "spills rows to a tempfile instead of building an in-memory array" do
+          expect(Tempfile).to receive(:new).once.and_call_original
+
+          processed = subject.send(:processed_collection)
+          expect(processed).to be_a(Decidim::Exporters::CSV::SpilledCollection)
+          expect(processed).not_to be_a(Array)
+
+          expect(subject.export.read.lines.count).to eq(100_002)
+        end
+      end
+
+      context "when the collection is empty" do
+        let(:collection) { [] }
+
+        it "exports without errors and yields no rows" do
+          expect(subject.send(:processed_collection).to_a).to eq([])
+          expect { subject.export }.not_to raise_error
+        end
       end
     end
 
@@ -113,6 +132,18 @@ module Decidim
     describe "#headers_without_locales" do
       it "returns the headers from the collection" do
         expect(subject.headers_without_locales).to eq([:id, :serialized_name, :other_ids])
+      end
+    end
+
+    describe "#processed_collection" do
+      it "is the same memoized object and yields identical data on repeated iterations" do
+        processed = subject.send(:processed_collection)
+        expect(subject.send(:processed_collection)).to equal(processed)
+
+        first_pass = processed.to_a
+        second_pass = processed.to_a
+        expect(first_pass).to eq(second_pass)
+        expect(first_pass.size).to eq(collection.size)
       end
     end
   end

@@ -39,12 +39,12 @@ module Decidim
                                         OpenSSL::PKCS7::DETACHED | OpenSSL::PKCS7::BINARY).to_der
 
         # Embed the signature
-        HexaPDF::DigitalSignature::Signing.embed_signature(File.open(signed_file.path, "rb+"), signature)
+        File.open(signed_file.path, "rb+") { |io| HexaPDF::DigitalSignature::Signing.embed_signature(io, signature) }
 
         File.binread(signed_file.path)
       ensure
-        signed_file.close
-        signed_file.unlink
+        signed_file&.close
+        signed_file&.unlink
       end
 
       private

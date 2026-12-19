@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "decidim/rails_keyword_arguments"
+require "decidim/cells_implicit_render"
 require "decidim/core/engine"
 require "decidim/core/api"
 require "decidim/core/version"
